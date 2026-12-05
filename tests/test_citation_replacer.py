@@ -290,3 +290,75 @@ def test_禁止覆盖已有输出(tmp_path):
         )
 
     assert 输出路径.read_bytes() == b"original"
+
+def test_保留内部书签并修改文字():
+
+    段落 = etree.fromstring(f"""
+        <w:p xmlns:w="{W}">
+            <w:r>
+                <w:t>第25</w:t>
+            </w:r>
+            <w:bookmarkStart
+                w:id="0"
+                w:name="_GoBack"/>
+            <w:bookmarkEnd w:id="0"/>
+            <w:r>
+                <w:t>页。</w:t>
+            </w:r>
+        </w:p>
+    """)
+
+    安全替换段落文字(
+        段落,
+        "第25页。",
+        "25页。",
+    )
+
+    assert 获取段落文字(段落) == "25页。"
+
+    assert 段落.find(
+        "w:bookmarkStart", NS
+    ) is not None
+
+    assert 段落.find(
+        "w:bookmarkEnd", NS
+    ) is not None
+
+    节点类型 = [
+        etree.QName(节点).localname
+        for 节点 in 段落
+    ]
+
+    assert 节点类型 == [
+        "r",
+        "bookmarkStart",
+        "bookmarkEnd",
+        "r",
+    ]
+
+
+def test_普通范围书签仍受保护():
+
+    段落 = etree.fromstring(f"""
+        <w:p xmlns:w="{W}">
+            <w:bookmarkStart
+                w:id="1"
+                w:name="Reference"/>
+            <w:r>
+                <w:t>第25页</w:t>
+            </w:r>
+            <w:bookmarkEnd w:id="1"/>
+        </w:p>
+    """)
+
+    原始XML = etree.tostring(段落)
+
+    with pytest.raises(ValueError):
+
+        安全替换段落文字(
+            段落,
+            "第25页",
+            "25页",
+        )
+
+    assert etree.tostring(段落) == 原始XML

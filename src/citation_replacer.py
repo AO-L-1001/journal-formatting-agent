@@ -53,15 +53,51 @@ def 建立文字映射(段落):
     位置 = 0
     已出现正文 = False
 
+
+    # 允许跳过不包含可见文字的编辑位置书签。
+    安全书签ID = set()
+
+    子节点列表 = list(段落)
+
+    for 索引, 节点 in enumerate(子节点列表):
+
+        if (
+                节点.tag == 属性名("bookmarkStart")
+                and 节点.get(属性名("name")) == "_GoBack"
+                and 索引 + 1 < len(子节点列表)
+        ):
+
+            后续节点 = 子节点列表[索引 + 1]
+
+            书签ID = 节点.get(属性名("id"))
+
+            if (
+                    书签ID is not None
+                    and 后续节点.tag == 属性名("bookmarkEnd")
+                    and 后续节点.get(属性名("id")) == 书签ID
+            ):
+                安全书签ID.add(书签ID)
+
     for 节点 in 段落:
 
         if 节点.tag == 属性名("pPr"):
             continue
 
+        if (
+                节点.tag in (
+                属性名("bookmarkStart"),
+                属性名("bookmarkEnd"),
+        )
+                and 节点.get(属性名("id")) in 安全书签ID
+        ):
+            continue
+
         if 节点.tag != 属性名("r"):
             raise ValueError(
-                "段落包含超链接、修订或其他复杂结构"
+                "段落包含暂不支持的复杂结构："
+                f"{etree.QName(节点).localname}"
             )
+
 
         文字节点列表 = 节点.findall("w:t", NS)
 

@@ -20,6 +20,7 @@ def test_获取已注册工具():
         "check_footnotes",
         "format_footnotes",
         "normalize_citation",
+        "normalize_document_citations",
     }
 
 
@@ -27,7 +28,7 @@ def test_Function_Calling工具定义():
 
     定义列表 = 获取工具定义()
 
-    assert len(定义列表) == 4
+    assert len(定义列表) == 5
 
     for 定义 in 定义列表:
 
@@ -190,3 +191,20 @@ def test_调用引注规范化工具():
     )
 
     assert 结果["结果"]["修改数量"] == 1
+
+def test_调用文档引注规范化工具(tmp_path):
+
+    输出路径 = tmp_path / "引注规范化.docx"
+
+    结果 = 调用工具(
+        "normalize_document_citations",
+        {
+            "输入路径": "examples/footnote_test.docx",
+            "规则路径": "rules/citation_demo.json",
+            "输出路径": str(输出路径),
+        },
+    )
+
+    assert 结果["执行成功"] is True
+    assert 输出路径.is_file()
+    assert 结果["结果"]["脚注数量"] == 2

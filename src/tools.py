@@ -2,7 +2,7 @@
 import json
 
 from copy import deepcopy
-
+from src.citation_replacer import 规范化文档脚注
 from src.citation_normalizer import 按规则规范化引注
 from src.footnote_analyzer import 分析脚注
 from src.rule_engine import 检查文档
@@ -19,6 +19,29 @@ def 生成参数定义(描述):
 
 
 工具注册表 = {
+
+    "normalize_document_citations": {
+        "名称": "规范化文档引注",
+        "描述": (
+            "根据期刊规则规范化 Word 脚注中的"
+            "页码、日期及标点，安全替换文字，"
+            "保留原始论文并生成修改报告。"
+            "无法安全处理的内容将保留原文。"
+        ),
+        "函数": 规范化文档脚注,
+        "参数": {
+            "输入路径": 生成参数定义(
+                "原始 Word 文档路径"
+            ),
+            "规则路径": 生成参数定义(
+                "期刊引注文本规则文件路径"
+            ),
+            "输出路径": 生成参数定义(
+                "修改后 Word 文档保存路径"
+            ),
+        },
+    },
+
     "analyze_footnotes": {
         "名称": "分析脚注",
         "描述": (

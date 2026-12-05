@@ -19,6 +19,7 @@ def test_获取已注册工具():
         "analyze_footnotes",
         "check_footnotes",
         "format_footnotes",
+        "normalize_citation",
     }
 
 
@@ -26,7 +27,7 @@ def test_Function_Calling工具定义():
 
     定义列表 = 获取工具定义()
 
-    assert len(定义列表) == 3
+    assert len(定义列表) == 4
 
     for 定义 in 定义列表:
 
@@ -170,3 +171,22 @@ def test_三个工具完整调用(tmp_path):
             修改结果["结果"]["修改项目数量"]
             == 检查结果["结果"]["检查统计"]["不符合数量"]
     )
+
+def test_调用引注规范化工具():
+
+    结果 = 调用工具(
+        "normalize_citation",
+        {
+            "原始文本": "宋文《xxx》，pp25-30",
+            "规则路径": "rules/citation_demo.json",
+        },
+    )
+
+    assert 结果["执行成功"] is True
+
+    assert (
+            结果["结果"]["规范化文本"]
+            == "宋文《xxx》，25页-30页"
+    )
+
+    assert 结果["结果"]["修改数量"] == 1

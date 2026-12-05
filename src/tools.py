@@ -3,6 +3,7 @@ import json
 
 from copy import deepcopy
 
+from src.citation_normalizer import 按规则规范化引注
 from src.footnote_analyzer import 分析脚注
 from src.rule_engine import 检查文档
 from src.footnote_formatter import 修改脚注格式
@@ -29,6 +30,24 @@ def 生成参数定义(描述):
         "参数": {
             "文件路径": 生成参数定义(
                 "待分析的 Word 文档路径"
+            ),
+        },
+    },
+
+    "normalize_citation": {
+        "名称": "规范化引注文本",
+        "描述": (
+            "根据期刊引注规则转换页码、日期和标点，"
+            "保留原始事实信息，返回修改记录及待确认事项。"
+            "此工具只处理文本，不修改 Word 文件。"
+        ),
+        "函数": 按规则规范化引注,
+        "参数": {
+            "原始文本": 生成参数定义(
+                "需要规范化的引注文本"
+            ),
+            "规则路径": 生成参数定义(
+                "期刊引注文本规则文件路径"
             ),
         },
     },
